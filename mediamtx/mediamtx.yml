@@ -1,0 +1,35 @@
+# MediaMTX: puente entre la cámara y todo lo demás.
+# - ffmpeg es quien se conecta a la cámara (más tolerante que el cliente RTSP de MediaMTX
+#   con cámaras baratas que responden mal a los keepalive por TCP).
+# - camara1      -> flujo principal (1080p) para grabar en Frigate
+# - camara1_sub  -> flujo chico (640x360) para que Frigate detecte personas
+# - camara1_movil-> mismo video + audio convertido a Opus para verlo por WebRTC en el celular
+#
+# Cambia IP_DE_TU_CAMARA por la IP de tu cámara (búscala con: sudo nmap -p 554,8554,10554 --open 192.168.1.0/24)
+# Las rutas /live/ch0 y /live/ch1 y el puerto 10554 son de cámaras con app AJCloud (Wansview/Galayou).
+# Otras marcas usan otras rutas: pruébalas primero con ffprobe.
+
+rtmp: no
+srt: no
+readTimeout: 20s
+hls: yes
+hlsAddress: :8888
+webrtc: yes
+webrtcAddress: :8889
+playback: no
+
+paths:
+  camara1:
+    source: publisher
+    runOnInit: ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -timeout 20000000 -i rtsp://IP_DE_TU_CAMARA:10554/live/ch0 -c copy -f rtsp rtsp://localhost:8554/camara1
+    runOnInitRestart: yes
+    # El navegador no reproduce audio AAC por WebRTC: se convierte solo el audio a Opus.
+    runOnAvailable: ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i rtsp://localhost:8554/camara1 -c:v copy -c:a libopus -ar 48000 -b:a 32k -f rtsp rtsp://localhost:8554/camara1_movil
+    runOnAvailableRestart: yes
+
+  camara1_movil:
+
+  camara1_sub:
+    source: publisher
+    runOnInit: ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -timeout 20000000 -i rtsp://IP_DE_TU_CAMARA:10554/live/ch1 -c copy -f rtsp rtsp://localhost:8554/camara1_sub
+    runOnInitRestart: yes
