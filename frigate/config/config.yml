@@ -1,0 +1,60 @@
+# Frigate 0.18 — detección de personas con la gráfica Intel integrada (OpenVINO)
+# Lee el video desde MediaMTX (no directo de la cámara) para que la cámara atienda una sola conexión.
+mqtt:
+  enabled: false
+
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+ffmpeg:
+  hwaccel_args: preset-vaapi
+
+record:
+  enabled: true
+  # OJO: en Frigate 0.16+ ya NO es "retain: days:" sino "continuous: days:".
+  # Si usas "retain", Frigate arranca en "modo seguro" (sin detectar, grabar ni avisar).
+  continuous:
+    days: 2
+  alerts:
+    pre_capture: 5
+    post_capture: 10
+    retain:
+      days: 7
+      mode: all
+
+snapshots:
+  enabled: true
+  bounding_box: true
+  retain:
+    default: 7
+
+cameras:
+  entrada:
+    ffmpeg:
+      inputs:
+        - path: rtsp://host.docker.internal:8554/camara1
+          input_args: preset-rtsp-restream
+          roles:
+            - record
+        - path: rtsp://host.docker.internal:8554/camara1_sub
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+    objects:
+      track:
+        - person
