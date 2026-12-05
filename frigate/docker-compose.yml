@@ -1,0 +1,37 @@
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: frigate
+    restart: unless-stopped
+    shm_size: "256mb"
+    devices:
+      # Gráfica Intel integrada (detección OpenVINO + decodificación VAAPI)
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    extra_hosts:
+      # Para llegar a MediaMTX, que corre en la red del host
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=America/Mexico_City
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      - ./media:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"   # interfaz web con usuario/contraseña (HTTPS)
+
+  frigate-notify:
+    # Manda la foto de cada detección a Telegram
+    image: ghcr.io/0x2142/frigate-notify:latest
+    container_name: frigate-notify
+    restart: unless-stopped
+    depends_on:
+      - frigate
+    environment:
+      - TZ=America/Mexico_City
+    volumes:
+      # Copia notify/config.example.yml a notify/config.yml y pon tus datos (no lo subas a git)
+      - ./notify/config.yml:/app/config.yml:ro
