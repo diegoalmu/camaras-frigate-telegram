@@ -1,0 +1,12 @@
+services:
+  mediamtx:
+    # La variante -ffmpeg trae ffmpeg dentro (lo usan runOnInit y runOnAvailable)
+    image: bluenviron/mediamtx:latest-ffmpeg
+    container_name: camaras-mediamtx
+    restart: unless-stopped
+    # host: WebRTC necesita puertos UDP y así Tailscale llega directo
+    network_mode: host
+    environment:
+      - TZ=America/Mexico_City
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
