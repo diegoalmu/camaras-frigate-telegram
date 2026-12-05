@@ -1,0 +1,23 @@
+# Copia este archivo como config.yml (en esta misma carpeta) y llena tus datos.
+# config.yml está en .gitignore: NUNCA lo subas, lleva el token de tu bot.
+frigate:
+  server: http://frigate:5000          # API interna de Frigate dentro de Docker
+  public_url: https://TU_EQUIPO.TU_TAILNET.ts.net:8971   # la dirección con la que abres Frigate desde el celular
+  ignoressl: true
+  webapi:
+    enabled: true
+    interval: 15
+  mqtt:
+    enabled: false
+
+# OJO: es "alerts" (plural). Con "alert" sale "No alerting methods have been configured".
+alerts:
+  general:
+    title: Alguien en la entrada
+  labels:
+    allow:
+      - person
+  telegram:
+    enabled: true
+    chatid: TU_CHAT_ID        # te lo da @userinfobot en Telegram
+    token: TU_TOKEN_DEL_BOT   # te lo da @BotFather
