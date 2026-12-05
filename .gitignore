@@ -1,0 +1,18 @@
+# Secretos
+frigate/notify/config.yml
+.env
+*.env
+
+# Datos generados por Frigate (grabaciones, base de datos, modelos)
+frigate/media/
+frigate/config/*.db
+frigate/config/*.db-*
+frigate/config/backup.db
+frigate/config/model_cache/
+frigate/config/go2rtc_homekit.yml
+frigate/config/.exports
+frigate/config/.timeline
+
+# Grabaciones
+grabaciones/
+*.mp4
