@@ -88,6 +88,10 @@ curl -s "https://api.telegram.org/bot$TG_TOKEN/pinChatMessage" \
   --data-urlencode "chat_id=$TG_CHAT" --data-urlencode "message_id=$MSG_ID"
 ```
 
+### 5. Vigilante (aviso si la cámara se cae)
+
+Después de un apagón, la cámara puede quedar trabada o con otra IP. El script de [`vigilante/`](vigilante/) revisa cada minuto: si la cámara cambió de IP la corrige sola, y si lleva 5 minutos sin video te avisa a Telegram (y otra vez cuando regresa). Instrucciones en [`vigilante/README.md`](vigilante/README.md).
+
 ## Problemas que encontré (y cómo se resolvieron)
 
 | Síntoma | Causa | Solución |
@@ -100,6 +104,8 @@ curl -s "https://api.telegram.org/bot$TG_TOKEN/pinChatMessage" \
 | frigate-notify: `No alerting methods have been configured` | La sección se llama `alerts`, no `alert` | Corregir la palabra |
 | Frigate en **"safe mode"**, sin avisos ni grabación | `record: retain: days:` ya no existe en Frigate 0.16+ | Usar `record: continuous: days:` |
 | No había grabación de una hora sin detecciones | Por defecto la grabación continua está apagada (0 días) | `continuous: days: 2` |
+| Tras un apagón la cámara sigue en el Wi-Fi pero no manda video (ffmpeg sale con código 183) | El RTSP de la cámara se traba al reiniciar | Abrirla en su app o reiniciarla; el **vigilante** te avisa |
+| La cámara puede cambiar de IP y el módem no deja fijarla | DHCP del módem | El **vigilante** la busca por su MAC y corrige la IP |
 | Chrome dice "No seguro" en Frigate | Certificado autofirmado | Activar HTTPS en Tailscale y usar `tailscale serve` |
 
 Con el Wi-Fi débil se notan más los cortes: si puedes, acerca el repetidor a la cámara o usa cámara con cable.
