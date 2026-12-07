@@ -1,0 +1,7 @@
+[Unit]
+Description=Vigilante de la camara de la entrada
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/RUTA/A/camaras-frigate-telegram/vigilante/vigilante-camara.sh
