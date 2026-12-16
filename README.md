@@ -106,6 +106,7 @@ Después de un apagón, la cámara puede quedar trabada o con otra IP. El script
 | No había grabación de una hora sin detecciones | Por defecto la grabación continua está apagada (0 días) | `continuous: days: 2` |
 | Tras un apagón la cámara sigue en el Wi-Fi pero no manda video (ffmpeg sale con código 183) | El RTSP de la cámara se traba al reiniciar | Abrirla en su app o reiniciarla; el **vigilante** te avisa |
 | La cámara puede cambiar de IP y el módem no deja fijarla | DHCP del módem | El **vigilante** la busca por su MAC y corrige la IP |
+| Video entrecortado, pings de hasta 3 s y la imagen 1080p no arranca (código 183), aunque la cámara sí responde | El módem tenía el canal Wi-Fi de 2.4 GHz en **Auto** y tras un apagón eligió uno saturado (el 5, que se encima con el 1 y el 6) | Fijar el canal en **1, 6 u 11** (el más libre) en la página del módem. Antes de comprar un repetidor, medir con `ping` y ver el RSSI de la cámara en el módem |
 | Chrome dice "No seguro" en Frigate | Certificado autofirmado | Activar HTTPS en Tailscale y usar `tailscale serve` |
 
 Con el Wi-Fi débil se notan más los cortes: si puedes, acerca el repetidor a la cámara o usa cámara con cable.
